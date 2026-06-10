@@ -1,0 +1,17 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: sc-instagram-sniffing-api
+spec:
+  selector:
+    app: smart-crawler
+    kind: sc-instagram-sniffing
+  ports:
+    - protocol: TCP
+      port: 5121
+      targetPort: 4444
+      nodePort: 30066
+      name: api
+  type: LoadBalancer
+  externalIPs:
+    - 10.11.121.37

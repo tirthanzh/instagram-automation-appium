@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: smart-crawler
+    kind: sc-instagram-sniffing
+  name: sc-instagram-sniffing
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: smart-crawler
+      kind: sc-instagram-sniffing
+  template:
+    metadata:
+      labels:
+        app: smart-crawler
+        kind: sc-instagram-sniffing
+    spec:
+      imagePullSecrets:
+        - name: registryclipper
+      containers:
+        - name: sc-instagram-sniffing
+          image: xyz123
+          imagePullPolicy: IfNotPresent
+          command: ['npm', 'run', 'start:consumer:prod']
+          resources:
+            limits:
+              cpu: '1'
+              memory: '1Gi'
+            requests:
+              cpu: '128m'
+              memory: '256Mi'
+          volumeMounts:
+            - mountPath: /app/.env
+              name: config
+              subPath: env
+      volumes:
+        - configMap:
+            name: sc-instagram-sniffing-config
+          name: config
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: smart-crawler
+    kind: sc-instagram-sniffing
+  name: sc-instagram-sniffing-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: smart-crawler
+      kind: sc-instagram-sniffing
+  template:
+    metadata:
+      labels:
+        app: smart-crawler
+        kind: sc-instagram-sniffing
+    spec:
+      imagePullSecrets:
+        - name: registryclipper
+      containers:
+        - name: sc-instagram-sniffing-api
+          image: xyz123
+          imagePullPolicy: IfNotPresent
+          command: ['npm', 'run', 'start:api:prod']
+          livenessProbe:
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            tcpSocket:
+              port: 4444
+            timeoutSeconds: 30
+          ports:
+            - containerPort: 4444
+              name: api
+          resources:
+            limits:
+              cpu: '1'
+              memory: '1Gi'
+            requests:
+              cpu: '128m'
+              memory: '256Mi'
+          volumeMounts:
+            - mountPath: /app/.env
+              name: config
+              subPath: env
+      volumes:
+        - configMap:
+            name: sc-instagram-sniffing-config
+          name: config

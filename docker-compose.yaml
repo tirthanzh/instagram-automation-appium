@@ -1,0 +1,19 @@
+version: '3.9'
+
+services:
+  sc-instagram-sniffing:
+    image: 192.168.107.22/crawler/api/instagram-automation-appium:dev
+    container_name: sc-instagram-sniffing
+    command: ['npm', 'run', 'start:consumer:prod']
+    deploy:
+      replicas: 5
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.128'
+          memory: 256M
+    volumes:
+      - ./sc-instagram-sniffing.env:/app/.env:ro
+    restart: unless-stopped
